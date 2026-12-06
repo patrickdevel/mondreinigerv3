@@ -4679,7 +4679,7 @@ for(const r of this.robots)if(r.placed){L.push({x:r.sx,z:r.sz,r:.9,soft:!0});L.p
 L.push({x:this.pos.x,z:this.pos.z,r:.45,soft:!0});
 return L}
 pooperDrive(p,tx,tz,stop,dt){
-const dist=Math.hypot(tx-p.x,tz-p.z);if(dist<=stop)return!0;
+const dist=Math.hypot(tx-p.x,tz-p.z);if(dist<=stop+.03)return!0;
 const w=this.pooperRoute(p,tx,tz),wx=w.x-p.x,wz=w.z-p.z,wl=Math.hypot(wx,wz)||1;
 const gx=wx/wl,gz=wz/wl;let sx=0,sz=0;
 if(p.pd===void 0||dist>p.pd+1.5){p.pd=dist;p.pt=0}
@@ -4698,7 +4698,7 @@ const fin=w.x===tx&&w.z===tz,lim=fin?dist-stop:wl,sp=Math.min(p.speed*dt*Math.co
 let nx=p.x+dx*sp,nz=p.z+dz*sp;
 for(const o of obs){if(o.soft)continue;const ex=nx-o.x,ez=nz-o.z,e2=Math.hypot(ex,ez),mr=o.r+.45;if(e2<mr&&e2>.001){nx=o.x+ex/e2*mr;nz=o.z+ez/e2*mr}}
 p.x=Math.max(-94,Math.min(94,nx));p.z=Math.max(-94,Math.min(94,nz));p.brush+=dt*14}
-return Math.hypot(tx-p.x,tz-p.z)<=stop}
+return Math.hypot(tx-p.x,tz-p.z)<=stop+.03}
 pooperStand(tx,tz,dist,fx,fz){
 let best=null,bd=1e9;
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2,x=tx+Math.sin(a)*dist,zz=tz+Math.cos(a)*dist;
