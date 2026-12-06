@@ -4679,14 +4679,16 @@ if(p.bpos)L.push({x:p.bpos.x,z:p.bpos.z,r:.5});
 for(const q of this.poopers||[]){if(q===p)continue;L.push({x:q.x,z:q.z,r:.55});L.push({x:q.sx,z:q.sz,r:.85});if(q.bpos)L.push({x:q.bpos.x,z:q.bpos.z,r:.5})}
 for(const r of this.robots)if(r.placed){L.push({x:r.sx,z:r.sz,r:.9});L.push({x:r.cx,z:r.cz,r:.55})}
 L.push({x:this.pos.x,z:this.pos.z,r:.45,soft:!0});
-for(const b of this.belts){if(b.hub||!b.path||!b.path.samples)continue;
-for(let s=0;s<=b.path.len;s+=1){const q=jd(b.path.samples,b.path.len,s);if(Math.abs(q.x-p.x)<7&&Math.abs(q.z-p.z)<7)L.push({x:q.x,z:q.z,r:.45,soft:!0})}}
 return L}
 pooperDrive(p,tx,tz,stop,dt){
 const dist=Math.hypot(tx-p.x,tz-p.z);if(dist<=stop)return!0;
 const w=this.pooperRoute(p,tx,tz),wx=w.x-p.x,wz=w.z-p.z,wl=Math.hypot(wx,wz)||1;
 const gx=wx/wl,gz=wz/wl;let sx=0,sz=0;
-const obs=this.pooperObstacles(p).filter(o=>Math.hypot(o.x-tx,o.z-tz)>=o.r+1.2);
+if(p.pd===void 0||dist>p.pd+1.5){p.pd=dist;p.pt=0}
+if(dist<p.pd-.12){p.pd=dist;p.pt=0}else p.pt=(p.pt||0)+dt;
+if(p.pt>1.6){p.free=2.5;p.pt=0;p.pd=dist}
+let obs=[];
+if((p.free||0)>0)p.free-=dt;else obs=this.pooperObstacles(p).filter(o=>Math.hypot(o.x-tx,o.z-tz)>=o.r+1.2);
 for(const o of obs){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz)||.001,R=o.r+.85;if(od>=R)continue;
 const wg=(R-od)/R*(o.soft?.5:1),ux=ox/od,uz=oz/od;sx-=ux*wg*.8;sz-=uz*wg*.8;
 if(gx*ux+gz*uz>-.2){const px=-gz,pz=gx,sd=(px*ux+pz*uz)>0?-1:1;sx+=px*sd*wg*1.8;sz+=pz*sd*wg*1.8}}
