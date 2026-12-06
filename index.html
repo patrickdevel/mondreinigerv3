@@ -4675,9 +4675,7 @@ return Math.abs(d)-stp<.06}
 pooperObstacles(p){
 const L=[];
 for(const r of this.rockList||[])if(Math.abs(r.x-p.x)<9&&Math.abs(r.z-p.z)<9)L.push(r);
-if(p.bpos)L.push({x:p.bpos.x,z:p.bpos.z,r:.5});
-for(const q of this.poopers||[]){if(q===p)continue;L.push({x:q.x,z:q.z,r:.55});L.push({x:q.sx,z:q.sz,r:.85});if(q.bpos)L.push({x:q.bpos.x,z:q.bpos.z,r:.5})}
-for(const r of this.robots)if(r.placed){L.push({x:r.sx,z:r.sz,r:.9});L.push({x:r.cx,z:r.cz,r:.55})}
+for(const r of this.robots)if(r.placed){L.push({x:r.sx,z:r.sz,r:.9,soft:!0});L.push({x:r.cx,z:r.cz,r:.55,soft:!0})}
 L.push({x:this.pos.x,z:this.pos.z,r:.45,soft:!0});
 return L}
 pooperDrive(p,tx,tz,stop,dt){
@@ -4705,6 +4703,7 @@ pooperStand(tx,tz,dist,fx,fz){
 let best=null,bd=1e9;
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2,x=tx+Math.sin(a)*dist,zz=tz+Math.cos(a)*dist;
 if(Math.abs(x)>93||Math.abs(zz)>93||this.inBaseRect(x,zz,1.2))continue;
+if((this.rockList||[]).some(o=>Math.hypot(x-o.x,zz-o.z)<o.r+.45))continue;
 const d=Math.hypot(x-fx,zz-fz);d<bd&&(bd=d,best={x,z:zz})}
 return best}
 pooperValid(p){
@@ -4776,9 +4775,9 @@ if(p.tank>.03||!home){p.state='home';p.t=0;p.ph=0}}}
 break}
 case'go':{
 if(!this.pooperValid(p)){this.pooperAbort(p,!1);break}
-if(p.t>60){this.pooperAbort(p,!0);break}
+if(p.t>25){this.pooperAbort(p,!0);break}
 const t=p.target;
-if(this.pooperDrive(p,p.stand.x,p.stand.z,.12,dt)){
+if(this.pooperDrive(p,p.stand.x,p.stand.z,.25,dt)){
 if(this.pooperTurn(p,Math.atan2(t.o.x-p.x,t.o.z-p.z),dt,6)){p.state=t.k==='heap'?'suck':'grab';p.t=0;p.puff=0}}
 break}
 case'suck':{
